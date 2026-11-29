@@ -22,6 +22,10 @@ jobs:
       env:
         YOUTUBE_STREAM_KEY: ${{ secrets.YOUTUBE_STREAM_KEY }}
       run: |
+        # GitHub run ID එක අනුව Music Set A / B / C තෝරාගැනීම
+        MUSIC_SET_INDEX=$((GITHUB_RUN_ID % 3))
+        echo "Starting Pomodoro with Music Set $((MUSIC_SET_INDEX + 1))"
+
         # 1. Virtual Display (:99) ආරම්භ කිරීම
         Xvfb :99 -screen 0 1920x1080x24 &
         export DISPLAY=:99
@@ -42,7 +46,7 @@ jobs:
         python3 -m http.server 8000 --directory "$GITHUB_WORKSPACE" &
         sleep 3
 
-        # 5. Google Chrome Browser එක Fullscreen Open කිරීම (Snap නැති නිසා 100% වැඩ කරයි)
+        # 5. Google Chrome Browser එක Fullscreen Open කිරීම
         mkdir -p /tmp/chrome-profile
         google-chrome \
           --user-data-dir=/tmp/chrome-profile \
@@ -58,7 +62,7 @@ jobs:
           --start-fullscreen \
           --start-maximized \
           --autoplay-policy=no-user-gesture-required \
-          --kiosk http://localhost:8000/index.html &
+          --kiosk "http://localhost:8000/index.html?set=${MUSIC_SET_INDEX}" &
         sleep 8
 
         # 6. Screen සහ Audio Capture කර YouTube Live වෙත Stream කිරීම
